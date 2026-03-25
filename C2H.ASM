@@ -1,7 +1,7 @@
 ;
 ;***************************************************************
 ;*       UPLOAD COM FILE TO INTEL MDS                          *
-;*       WRITTEN BY MARC BUFFET 2025                           *
+;*       WRITTEN BY MARC BUFFET 2026                          *
 ;*       PUBLIC DOMAIN SOFTWARE                                *
 ;***************************************************************
 ;
@@ -52,7 +52,7 @@ RTSOFF 	EQU 	00000111B	; RTS OFF -  RX and TX enable DTR on
 ;
 GO:		LXI		SP,STACK	; Local stack
 		CALL	USTEXT		; signon	
-		DB		"COM to HEX  Ver 2.3",CR,LF,0
+		DB		"COM TO HEX Ver 1.0-26/02/2026",CR,LF,0
 ;
 		MVI		C,OPENF		;open the file
 		LXI		D,FCB
@@ -93,36 +93,36 @@ WRTHX0:	LHLD    MEMR		; get local buffer
 		JNZ		WRTHX3		; NO end of file
 WRTHX1:	MVI     C,':'		; start hex dump
 		CALL	USOUT		;
-		XRA		A			; CLEAR CRC
+		XRA		A			; clear crc
 		STA		CRC			;
 		MVI     A,32		; 20 hex bytes / line
-		CALL    HXPOUT      ; OUTPUT RECORD LENGTH
+		CALL    HXPOUT      ; output record length
 		LHLD    MEMW		; HEX dump address pointer
 		MOV     A,H
-		CALL    HXPOUT      ; OUTPUT ADDRESS HIGH
+		CALL    HXPOUT      ; output address high
 		MOV     A,L
-		CALL    HXPOUT      ; OUTPUT ADDRESSS LOW
+		CALL    HXPOUT      ; output addresss low
 		MVI     A,0
-		CALL    HXPOUT      ; OUTPUT RECORD TYPE
-		MVI     A,32        ; SETUP COUNTER
+		CALL    HXPOUT      ; output record type
+		MVI     A,32        ; setup counter
 		STA		COUNT
 WRTHX2:	LHLD	MEMR
 		MOV     A,M
 		INX     H
 		SHLD    MEMR
-		CALL    HXPOUT      ; OUTPUT BYTE
+		CALL    HXPOUT      ; output byte
 		LDA		COUNT
 		DCR		A
 		STA		COUNT
 		CPI		0
-		JNZ     WRTHX2      ; LOOP UNTIL 20 BYTES DONE
+		JNZ     WRTHX2      ; loop until 20 bytes done
 		LDA     CRC
 		CMA
 		INR     A
-		CALL    HXPOUT      ; OUTPUT CRC BYTE
-		MVI     C,13        ; AND NEW LINE
-		CALL    USOUT       ; AS CARRIAGE RETURN
-		MVI     C,10        ; AND LINEFEED
+		CALL    HXPOUT      ; output crc byte
+		MVI     C,13        ; and new line
+		CALL    USOUT       ; as carriage return
+		MVI     C,10        ; and linefeed
 		CALL    USOUT
 		LHLD	MEMW
 		LXI		D,20H
@@ -130,7 +130,7 @@ WRTHX2:	LHLD	MEMR
 		SHLD	MEMW
 		JMP     WRTHX0
 ;
-WRTHX3:	CALL    USTEXT      ; SEND EOF RECORD
+WRTHX3:	CALL    USTEXT      ; send eof record
 		DB      ':00000001FF',13,10,26,0
 		MVI		C,CLOSEF	; close the
 		LXI		D,FCB		; output file
@@ -143,25 +143,25 @@ WRTHX3:	CALL    USTEXT      ; SEND EOF RECORD
 ;       HEX BYTE OUT TO PORT  AND UPDATE CRC
 ;-----------------------------------------------------------------------------
 ;
-HXPOUT: PUSH    PSW			; SAVE VALUE
-		MOV     C,A			; TO C
-		LDA     CRC			; GET CRC
-		ADD     C			; ADD NEW BYTE
-		STA     CRC			; SAVE BACK
-		MOV     A,C			; GET BACK BYTE
+HXPOUT: PUSH    PSW			; save value
+		MOV     C,A			; to c
+		LDA     CRC			; get crc
+		ADD     C			; add new byte
+		STA     CRC			; save back
+		MOV     A,C			; get back byte
 		RLC
 		RLC			
 		RLC
 		RLC
-		CALL    HXOUT1		; OUTPUT TO PORT
-		POP     PSW			; GET BACK VALUE
-HXOUT1:	ANI     15			; GET LEFT BEET
-		ADI     '0'         ; MAKE DIGIT 0 - 9
+		CALL    HXOUT1		; output to port
+		POP     PSW			; get back value
+HXOUT1:	ANI     15			; get left byte
+		ADI     '0'         ; make digit 0 - 9
 		CPI     '9'+1
-		MOV     C,A         ; TO C
+		MOV     C,A         ; to c
 		JC      USOUT
-		ADI     7           ; ADJUST FOR A - F
-		MOV     C,A         ; TO E
+		ADI     7           ; adjust for a - f
+		MOV     C,A         ; to e
 		JMP     USOUT      ; GO ECHO IT
 ;
 ;------------------------------------------------------------------------------
@@ -184,17 +184,17 @@ USOUT:	PUSH	B			; To be shure
 ;       TEXT TO CONSOLE
 ;------------------------------------------------------------------------------
 ;
-USTEXT: XTHL				; GET STRING ADDRESS
-UTXT1: 	MOV     A,M			; GET BYTE FROM IT
-		ORA     A			; TEST IF EOS
-		JZ      UTXT2		; OK END OF STRING
-		MOV     C,A			; TO C
-		CALL    USOUT		; OUTPUT IT
-		INX     H			; POINTER++
-		JMP     UTXT1		; JUMP ON
-UTXT2:	INX     H			; ADJUST FOR RETURN
-		XTHL				; RESET RETURN ADDRESS
-		RET					; GO ON
+USTEXT: XTHL				; get string address
+UTXT1: 	MOV     A,M			; get byte from it
+		ORA     A			; test if eos
+		JZ      UTXT2		; ok end of string
+		MOV     C,A			; to c
+		CALL    USOUT		; output it
+		INX     H			; pointer++
+		JMP     UTXT1		; jump on
+UTXT2:	INX     H			; adjust for return
+		XTHL				; reset return address
+		RET					; go on
 ;
 ;----------------------------------------------------------------------
 ;		STORAGE AREA AND STACK
